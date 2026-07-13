@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "927794362152",
+    "project_id": "stockhub-38750",
+    "storage_bucket": "stockhub-38750.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:927794362152:android:7afac4b4b9c174b449021d",
+        "android_client_info": {
+          "package_name": "com.example.stockhub"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCKAC5ceLT__-4hotqoJIoSqIGFUhf6tLU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

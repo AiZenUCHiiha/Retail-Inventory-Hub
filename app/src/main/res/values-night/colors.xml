@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary_dark">#121212</color>
+    <color name="primary_light">#1F4B3F</color>
+    <color name="accent_orange">#E39B3B</color>
+    <color name="canvas_bg">#0A0A0A</color>
+    <color name="card_bg">#1A1A1A</color>
+    <color name="text_primary">#F5F5F5</color>
+    <color name="text_secondary">#B0B0B0</color>
+    <color name="text_hint">#666666</color>
+    <color name="divider">#333333</color>
+
+    <!-- Drawer specific colors for high visibility -->
+    <color name="drawer_item_color">#E39B3B</color> <!-- Use orange in dark mode for pop -->
+</resources>

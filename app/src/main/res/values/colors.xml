@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <color name="primary_dark">#163A30</color>
+    <color name="primary_light">#1F4B3F</color>
+    <color name="accent_orange">#E39B3B</color>
+    <color name="canvas_bg">#F3EFE4</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="text_primary">#201E18</color>
+    <color name="text_secondary">#5D5950</color>
+    <color name="text_hint">#8B8577</color>
+    <color name="divider">#DAD4C2</color>
+
+    <!-- Drawer specific colors for high visibility -->
+    <color name="drawer_item_color">#FFFFFF</color>
+</resources>
