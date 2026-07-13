@@ -84,18 +84,25 @@ public class AddProductFragment extends Fragment {
     }
 
     private void deleteProduct() {
-        if (productIdToEdit == null) return;
+        if (productIdToEdit == null || getContext() == null) return;
 
-        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+        new androidx.appcompat.app.AlertDialog.Builder(getContext())
                 .setTitle("Delete Product")
                 .setMessage("Are you sure you want to permanently remove this product from inventory?")
                 .setPositiveButton("Delete", (dialog, which) -> {
                     mStore.collection("products").document(productIdToEdit)
                             .delete()
                             .addOnSuccessListener(aVoid -> {
-                                NotificationHelper.showNotification(getContext(), "Product Removed", "Product was deleted from inventory.");
-                                Toast.makeText(getContext(), "Product deleted", Toast.LENGTH_SHORT).show();
-                                getParentFragmentManager().popBackStack();
+                                if (isAdded() && getContext() != null) {
+                                    NotificationHelper.showNotification(getContext(), "Product Removed", "Product was deleted from inventory.");
+                                    Toast.makeText(getContext(), "Product deleted", Toast.LENGTH_SHORT).show();
+                                    getParentFragmentManager().popBackStack();
+                                }
+                            })
+                            .addOnFailureListener(e -> {
+                                if (isAdded() && getContext() != null) {
+                                    Toast.makeText(getContext(), "Delete failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                                }
                             });
                 })
                 .setNegativeButton("Cancel", null)
@@ -104,6 +111,7 @@ public class AddProductFragment extends Fragment {
 
     private void loadProductData(String id) {
         mStore.collection("products").document(id).get().addOnSuccessListener(doc -> {
+            if (!isAdded()) return;
             if (doc.exists()) {
                 Product p = doc.toObject(Product.class);
                 if (p != null) {
@@ -141,19 +149,23 @@ public class AddProductFragment extends Fragment {
             mStore.collection("products").document(productIdToEdit)
                     .update(productMap)
                     .addOnSuccessListener(aVoid -> {
-                        NotificationHelper.showNotification(getContext(), "Inventory Updated", "Product '" + name + "' updated successfully.");
-                        Toast.makeText(getContext(), "Product updated successfully!", Toast.LENGTH_SHORT).show();
-                        getParentFragmentManager().popBackStack();
+                        if (isAdded() && getContext() != null) {
+                            NotificationHelper.showNotification(getContext(), "Inventory Updated", "Product '" + name + "' updated successfully.");
+                            Toast.makeText(getContext(), "Product updated successfully!", Toast.LENGTH_SHORT).show();
+                            getParentFragmentManager().popBackStack();
+                        }
                     });
         } else {
             // Add
             mStore.collection("products").add(productMap)
                     .addOnSuccessListener(documentReference -> {
-                        String id = documentReference.getId();
-                        mStore.collection("products").document(id).update("id", id);
-                        NotificationHelper.showNotification(getContext(), "New Product Added", "Product '" + name + "' added to inventory.");
-                        Toast.makeText(getContext(), "Product saved successfully!", Toast.LENGTH_SHORT).show();
-                        getParentFragmentManager().popBackStack();
+                        if (isAdded() && getContext() != null) {
+                            String id = documentReference.getId();
+                            mStore.collection("products").document(id).update("id", id);
+                            NotificationHelper.showNotification(getContext(), "New Product Added", "Product '" + name + "' added to inventory.");
+                            Toast.makeText(getContext(), "Product saved successfully!", Toast.LENGTH_SHORT).show();
+                            getParentFragmentManager().popBackStack();
+                        }
                     });
         }
     }

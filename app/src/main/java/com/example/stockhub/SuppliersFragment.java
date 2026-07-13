@@ -61,16 +61,20 @@ public class SuppliersFragment extends Fragment {
             holder.tvPhone.setText(s.phone);
 
             holder.ivCall.setOnClickListener(v -> {
-                Intent intent = new Intent(Intent.ACTION_DIAL);
-                intent.setData(Uri.parse("tel:" + s.phone));
-                startActivity(intent);
+                if (getContext() != null) {
+                    Intent intent = new Intent(Intent.ACTION_DIAL);
+                    intent.setData(Uri.parse("tel:" + s.phone));
+                    startActivity(intent);
+                }
             });
 
             holder.ivSms.setOnClickListener(v -> {
-                Intent intent = new Intent(Intent.ACTION_SENDTO);
-                intent.setData(Uri.parse("smsto:" + s.phone));
-                intent.putExtra("sms_body", "Hello " + s.name + ", we need to restock items.");
-                startActivity(intent);
+                if (getContext() != null) {
+                    Intent intent = new Intent(Intent.ACTION_SENDTO);
+                    intent.setData(Uri.parse("smsto:" + s.phone));
+                    intent.putExtra("sms_body", "Hello " + s.name + ", we need to restock items.");
+                    startActivity(intent);
+                }
             });
         }
 

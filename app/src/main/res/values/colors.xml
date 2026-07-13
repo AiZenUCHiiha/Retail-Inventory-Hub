@@ -15,4 +15,15 @@
 
     <!-- Drawer specific colors for high visibility -->
     <color name="drawer_item_color">#FFFFFF</color>
+
+    <!-- UI Component specific colors -->
+    <color name="pill_bg_inactive">#DAD4C2</color>
+    <color name="pill_text_inactive">#201E18</color>
+    <color name="pill_bg_active">#FBEAD2</color>
+    <color name="pill_text_active">#A8681F</color>
+
+    <color name="badge_low_bg">#F4E1DB</color>
+    <color name="badge_low_text">#B8442B</color>
+    <color name="badge_ok_bg">#E6EEE1</color>
+    <color name="badge_ok_text">#5C8A5A</color>
 </resources>

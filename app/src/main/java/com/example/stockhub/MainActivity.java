@@ -164,6 +164,7 @@ public class MainActivity extends AppCompatActivity {
 
         mStore.collection("users").document(uid).get()
                 .addOnSuccessListener(documentSnapshot -> {
+                    if (isFinishing() || isDestroyed()) return;
                     if (documentSnapshot.exists()) {
                         tvName.setText(documentSnapshot.getString("fullName"));
                         tvRole.setText(documentSnapshot.getString("role"));

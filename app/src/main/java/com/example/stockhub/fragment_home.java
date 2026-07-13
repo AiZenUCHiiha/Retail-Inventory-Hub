@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import java.util.ArrayList;
@@ -28,6 +29,7 @@ public class fragment_home extends Fragment {
     private FirebaseFirestore mStore;
     private ActivityAdapter activityAdapter;
     private List<ActivityItem> activityList;
+    private ListenerRegistration productMetricsListener, salesMetricsListener, recentActivityListener;
 
     @Nullable
     @Override
@@ -52,9 +54,18 @@ public class fragment_home extends Fragment {
         return view;
     }
 
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (productMetricsListener != null) productMetricsListener.remove();
+        if (salesMetricsListener != null) salesMetricsListener.remove();
+        if (recentActivityListener != null) recentActivityListener.remove();
+    }
+
     private void fetchLiveDashboardMetrics() {
         // Products and Low Stock Metrics
-        mStore.collection("products").addSnapshotListener((value, error) -> {
+        productMetricsListener = mStore.collection("products").addSnapshotListener((value, error) -> {
+            if (!isAdded() || getContext() == null) return;
             if (error != null || value == null) return;
 
             int totalCount = value.size();
@@ -72,14 +83,15 @@ public class fragment_home extends Fragment {
             
             // Visual warning for low stock
             if (lowStockCount > 0) {
-                tvLowStock.setTextColor(0xFFB8442B); // Reddish color
+                tvLowStock.setTextColor(androidx.core.content.ContextCompat.getColor(getContext(), R.color.accent_orange));
             } else {
-                tvLowStock.setTextColor(0xFF163A30); // Primary dark
+                tvLowStock.setTextColor(androidx.core.content.ContextCompat.getColor(getContext(), R.color.text_primary));
             }
         });
 
         // Sales Metrics - Dynamic Real-time Calculation
-        mStore.collection("sales").addSnapshotListener((value, error) -> {
+        salesMetricsListener = mStore.collection("sales").addSnapshotListener((value, error) -> {
+            if (!isAdded() || getContext() == null) return;
             if (error != null || value == null) return;
 
             long totalSalesToday = 0;
@@ -120,23 +132,46 @@ public class fragment_home extends Fragment {
     }
 
     private void fetchRecentActivity() {
-        mStore.collection("sales")
+        recentActivityListener = mStore.collection("sales")
                 .orderBy("timestamp", Query.Direction.DESCENDING)
                 .limit(5)
                 .addSnapshotListener((value, error) -> {
+                    if (!isAdded() || getContext() == null) return;
                     if (error != null || value == null) return;
                     activityList.clear();
                     for (QueryDocumentSnapshot doc : value) {
                         List<Map<String, Object>> items = (List<Map<String, Object>>) doc.get("items");
+                        Date timestamp = doc.getDate("timestamp");
+                        
+                        if (timestamp == null && doc.getMetadata().hasPendingWrites()) {
+                            timestamp = new Date();
+                        }
+
                         if (items != null && !items.isEmpty()) {
                             String firstItemName = (String) items.get(0).get("name");
                             int count = items.size();
                             String title = "Sold — " + firstItemName + (count > 1 ? " & " + (count - 1) + " more" : "");
-                            activityList.add(new ActivityItem(title, "Just now"));
+                            
+                            String timeAgo = formatRelativeTime(timestamp);
+                            activityList.add(new ActivityItem(title, timeAgo));
                         }
                     }
                     activityAdapter.notifyDataSetChanged();
                 });
+    }
+
+    private String formatRelativeTime(Date date) {
+        if (date == null) return "Just now";
+        long diff = new Date().getTime() - date.getTime();
+        long seconds = diff / 1000;
+        long minutes = seconds / 60;
+        long hours = minutes / 60;
+        long days = hours / 24;
+
+        if (seconds < 60) return "Just now";
+        if (minutes < 60) return minutes + "m ago";
+        if (hours < 24) return hours + "h ago";
+        return days + "d ago";
     }
 
     // Small internal classes for the Activity Stream

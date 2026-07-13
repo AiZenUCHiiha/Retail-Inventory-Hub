@@ -12,4 +12,15 @@
 
     <!-- Drawer specific colors for high visibility -->
     <color name="drawer_item_color">#E39B3B</color> <!-- Use orange in dark mode for pop -->
+
+    <!-- UI Component specific colors -->
+    <color name="pill_bg_inactive">#333333</color>
+    <color name="pill_text_inactive">#B0B0B0</color>
+    <color name="pill_bg_active">#E39B3B</color>
+    <color name="pill_text_active">#121212</color>
+
+    <color name="badge_low_bg">#442B2B</color>
+    <color name="badge_low_text">#FF8A80</color>
+    <color name="badge_ok_bg">#1B2E1B</color>
+    <color name="badge_ok_text">#A5D6A7</color>
 </resources>

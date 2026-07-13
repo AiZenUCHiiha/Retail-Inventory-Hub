@@ -78,6 +78,7 @@ public class StockFragment extends Fragment {
         // Attaches real-time database listener
         stockListener = mStore.collection("products")
                 .addSnapshotListener((value, error) -> {
+                    if (!isAdded()) return;
                     if (error != null || value == null) return;
 
                     allProductsList.clear();
@@ -119,14 +120,21 @@ public class StockFragment extends Fragment {
     private void selectCategory(String category, TextView clickedPill) {
         selectedCategory = category;
 
-        // Reset Visual Swatches back to standard states
-        pillAll.setBackgroundColor(0xFFDAD4C2); pillAll.setTextColor(0xFF201E18);
-        pillGrocery.setBackgroundColor(0xFFDAD4C2); pillGrocery.setTextColor(0xFF201E18);
-        pillDrinks.setBackgroundColor(0xFFDAD4C2); pillDrinks.setTextColor(0xFF201E18);
+        if (getContext() == null) return;
 
-        // Turn active option into Amber Theme Color Accent
-        clickedPill.setBackgroundColor(0xFFFBEAD2);
-        clickedPill.setTextColor(0xFFA8681F);
+        // Reset Visual Swatches back to standard states
+        int inactiveBg = androidx.core.content.ContextCompat.getColor(getContext(), R.color.pill_bg_inactive);
+        int inactiveText = androidx.core.content.ContextCompat.getColor(getContext(), R.color.pill_text_inactive);
+        int activeBg = androidx.core.content.ContextCompat.getColor(getContext(), R.color.pill_bg_active);
+        int activeText = androidx.core.content.ContextCompat.getColor(getContext(), R.color.pill_text_active);
+
+        pillAll.setBackgroundColor(inactiveBg); pillAll.setTextColor(inactiveText);
+        pillGrocery.setBackgroundColor(inactiveBg); pillGrocery.setTextColor(inactiveText);
+        pillDrinks.setBackgroundColor(inactiveBg); pillDrinks.setTextColor(inactiveText);
+
+        // Turn active option into Theme Color Accent
+        clickedPill.setBackgroundColor(activeBg);
+        clickedPill.setTextColor(activeText);
 
         filterAndRefreshList();
     }
@@ -171,12 +179,12 @@ public class StockFragment extends Fragment {
             long qty = product.getQuantity();
             if (qty <= 5) {
                 holder.tvBadge.setText(qty + " left");
-                holder.tvBadge.setBackgroundColor(0xFFF4E1DB); // Alert soft background red
-                holder.tvBadge.setTextColor(0xFFB8442B);       // Dark solid crimson warning
+                holder.tvBadge.setBackgroundColor(androidx.core.content.ContextCompat.getColor(holder.itemView.getContext(), R.color.badge_low_bg));
+                holder.tvBadge.setTextColor(androidx.core.content.ContextCompat.getColor(holder.itemView.getContext(), R.color.badge_low_text));
             } else {
                 holder.tvBadge.setText(qty + " in stock");
-                holder.tvBadge.setBackgroundColor(0xFFE6EEE1); // Success soft green background
-                holder.tvBadge.setTextColor(0xFF5C8A5A);       // Classic forest emerald text
+                holder.tvBadge.setBackgroundColor(androidx.core.content.ContextCompat.getColor(holder.itemView.getContext(), R.color.badge_ok_bg));
+                holder.tvBadge.setTextColor(androidx.core.content.ContextCompat.getColor(holder.itemView.getContext(), R.color.badge_ok_text));
             }
 
             // Click to Edit functionality

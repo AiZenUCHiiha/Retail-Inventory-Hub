@@ -47,13 +47,33 @@ public class ReportsFragment extends Fragment {
                 .orderBy("timestamp", Query.Direction.DESCENDING)
                 .limit(1)
                 .addSnapshotListener((value, error) -> {
-                    if (error != null || value == null || value.isEmpty()) return;
+                    if (!isAdded()) return;
+                    
+                    if (error != null) {
+                        tvDetails.setText("ERROR LOADING DATA\n" + error.getMessage());
+                        return;
+                    }
+                    
+                    if (value == null || value.isEmpty()) {
+                        tvDetails.setText("NO TRANSACTIONS FOUND\nComplete a sale first.");
+                        tvDate.setText("Date: --/--/----");
+                        tvTotal.setText("TZS 0");
+                        receiptText = "";
+                        return;
+                    }
                     
                     QueryDocumentSnapshot doc = (QueryDocumentSnapshot) value.getDocuments().get(0);
-                    Long price = doc.getLong("totalPrice");
-                    Date date = doc.getDate("timestamp");
-                    List<Map<String, Object>> items = (List<Map<String, Object>>) doc.get("items");
                     
+                    // Safely extract price
+                    long price = 0;
+                    Object priceObj = doc.get("totalPrice");
+                    if (priceObj instanceof Number) {
+                        price = ((Number) priceObj).longValue();
+                    }
+                    
+                    // Safely extract date
+                    Date date = doc.getDate("timestamp");
+                    // Handle local pending writes for immediate feedback
                     if (date == null && doc.getMetadata().hasPendingWrites()) {
                         date = new Date();
                     }
@@ -62,16 +82,49 @@ public class ReportsFragment extends Fragment {
                     tvDate.setText("Date: " + dateStr);
                     
                     StringBuilder detailsBuilder = new StringBuilder();
-                    if (items != null) {
-                        for (Map<String, Object> item : items) {
-                            String name = (String) item.get("name");
-                            Long qty = (Long) item.get("qty");
-                            detailsBuilder.append(String.format("%-18s %dx\n", name, qty));
+                    Object itemsObj = doc.get("items");
+                    
+                    if (itemsObj instanceof List) {
+                        List<?> itemsList = (List<?>) itemsObj;
+                        for (Object obj : itemsList) {
+                            if (obj instanceof Map) {
+                                Map<?, ?> item = (Map<?, ?>) obj;
+                                
+                                String name = "Unknown Item";
+                                if (item.containsKey("name")) {
+                                    name = String.valueOf(item.get("name"));
+                                }
+                                
+                                long qty = 0;
+                                Object qtyObj = item.get("qty");
+                                if (qtyObj instanceof Number) {
+                                    qty = ((Number) qtyObj).longValue();
+                                }
+
+                                long unitPrice = 0;
+                                Object priceObjItem = item.get("price");
+                                if (priceObjItem instanceof Number) {
+                                    unitPrice = ((Number) priceObjItem).longValue();
+                                }
+
+                                long subtotal = qty * unitPrice;
+                                
+                                // Proper Receipt Formatting
+                                // Line 1: Item Name
+                                detailsBuilder.append(name).append("\n");
+                                // Line 2: Qty x Unit Price = Subtotal
+                                detailsBuilder.append(String.format(Locale.US, "  %d x %,d = %,d\n", qty, unitPrice, subtotal));
+                            }
                         }
                     }
+                    
+                    if (detailsBuilder.length() == 0) {
+                        detailsBuilder.append("No items found in data.");
+                    }
+                    
                     tvDetails.setText(detailsBuilder.toString());
                     
-                    String totalStr = "TZS " + String.format("%,d", price != null ? price : 0);
+                    String totalStr = "TZS " + String.format(Locale.US, "%,d", price);
                     tvTotal.setText(totalStr);
                     
                     receiptText = "RETAIL HUB LTD\n" +

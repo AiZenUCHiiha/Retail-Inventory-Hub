@@ -68,8 +68,10 @@ public class FeedbackFragment extends Fragment {
 
         FirebaseFirestore.getInstance().collection(type).add(data)
                 .addOnSuccessListener(documentReference -> {
-                    Toast.makeText(getContext(), "Submitted successfully", Toast.LENGTH_SHORT).show();
-                    etContent.setText("");
+                    if (isAdded() && getContext() != null) {
+                        Toast.makeText(getContext(), "Submitted successfully", Toast.LENGTH_SHORT).show();
+                        etContent.setText("");
+                    }
                 });
     }
 }

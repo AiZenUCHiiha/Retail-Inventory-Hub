@@ -36,9 +36,12 @@ public class AccountFragment extends Fragment {
 
         btnLogout.setOnClickListener(v -> {
             mAuth.signOut();
-            Intent intent = new Intent(getActivity(), login.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
+            if (getActivity() != null) {
+                Intent intent = new Intent(getActivity(), login.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+                getActivity().finish();
+            }
         });
 
         return view;
@@ -48,6 +51,7 @@ public class AccountFragment extends Fragment {
         if (mAuth.getCurrentUser() == null) return;
         mStore.collection("users").document(mAuth.getCurrentUser().getUid()).get()
                 .addOnSuccessListener(documentSnapshot -> {
+                    if (!isAdded()) return;
                     if (documentSnapshot.exists()) {
                         tvName.setText(documentSnapshot.getString("fullName"));
                         tvRole.setText(documentSnapshot.getString("role"));

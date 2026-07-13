@@ -105,6 +105,7 @@ public class SalesFragment extends Fragment {
 
     private void loadProducts() {
         mStore.collection("products").get().addOnSuccessListener(queryDocumentSnapshots -> {
+            if (!isAdded()) return;
             productList.clear();
             List<String> names = new ArrayList<>();
             for (QueryDocumentSnapshot doc : queryDocumentSnapshots) {
@@ -191,9 +192,11 @@ public class SalesFragment extends Fragment {
         final long finalGrandTotal = grandTotal;
         tvSaleStatus.setVisibility(View.VISIBLE);
         tvSaleStatus.setText("Processing Transaction...");
-        tvSaleStatus.setTextColor(0xFF8B8577);
+        tvSaleStatus.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.text_hint));
         batch.commit().addOnSuccessListener(aVoid -> {
-            // Notification/Toast only need a living Context, not a living Fragment view
+            if (!isAdded()) return;
+
+            // Notification/Toast only need a living Context
             if (getContext() != null) {
                 Context appCtx = getContext().getApplicationContext();
                 Toast.makeText(appCtx, "SUCCESS: Sale Completed!", Toast.LENGTH_SHORT).show();
@@ -202,21 +205,22 @@ public class SalesFragment extends Fragment {
             }
 
             // UI updates need the fragment's view to actually still be attached
-            if (isAdded() && getView() != null) {
+            if (getView() != null) {
                 tvSaleStatus.setText("✅ SUCCESS: TZS " + String.format(Locale.US, "%,d", finalGrandTotal) + " recorded");
-                tvSaleStatus.setTextColor(0xFF5C8A5A);
+                tvSaleStatus.setTextColor(0xFF81C784); // Brighter green for dark mode compatibility
                 cartItems.clear();
                 cartAdapter.notifyDataSetChanged();
                 calculateGrandTotal();
                 loadProducts();
             }
         }).addOnFailureListener(e -> {
+            if (!isAdded()) return;
             if (getContext() != null) {
                 Toast.makeText(getContext().getApplicationContext(), "ERROR: " + e.getMessage(), Toast.LENGTH_LONG).show();
             }
-            if (isAdded() && getView() != null) {
+            if (getView() != null) {
                 tvSaleStatus.setText("ERROR: " + e.getMessage());
-                tvSaleStatus.setTextColor(0xFFB8442B);
+                tvSaleStatus.setTextColor(0xFFE57373); // Brighter red for dark mode compatibility
             }
         });
     }
